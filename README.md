@@ -6,17 +6,23 @@ Los dueños registran su botica (RUC validado, ubicación y licencia de funciona
 su catálogo. Un administrador revisa y aprueba las boticas antes de que sus productos aparezcan en
 las búsquedas.
 
+## En producción
+
+| Componente | URL |
+|---|---|
+| Web del dueño de botica y landing (Vercel) | https://boticompara.vercel.app |
+| API REST (Render) | https://boticompara-api.onrender.com/api (salud: [`/api/salud`](https://boticompara-api.onrender.com/api/salud)) |
+| App del comprador | APK de Android generado desde [`app-movil/`](app-movil/) |
+| Panel de administración (Django) | Se ejecuta en local, conectado a la base de producción |
+
+La API está en el plan gratis de Render: si estuvo 15 minutos sin uso, la primera petición tarda unos minutos en responder.
+
 ## Arquitectura
 
-Monorepo con cuatro aplicaciones que comparten **una sola base PostgreSQL en Supabase**:
+![Arquitectura de BotiCompara](docs/diagramas/arquitectura.png)
 
-```
-  app-movil (Kotlin + Compose) ──┐
-                                 ├──►  backend-usuario (Spring Boot, :8080/api) ──┐
-  web-usuario (React, :5173) ────┘                                                ├──►  PostgreSQL + Storage
-                                                                                  │     (Supabase)
-  administrador ──────────────────►  backend-admin (Django, :8000/admin) ─────────┘
-```
+Monorepo con cuatro aplicaciones que comparten **una sola base PostgreSQL en Supabase**. Diagramas de arquitectura,
+MER y Gantt (imagen y Mermaid) en [`docs/diagramas/`](docs/diagramas/README.md).
 
 - La web y el móvil **solo** hablan con Spring Boot, siguiendo el contrato de [`docs/API.md`](docs/API.md).
 - El administrador no usa la API: trabaja en el panel de Django, conectado directo a la BD.
@@ -25,9 +31,21 @@ Monorepo con cuatro aplicaciones que comparten **una sola base PostgreSQL en Sup
 - La búsqueda del comprador lee de la vista `v_producto_busqueda`: solo productos activos, con stock
   y de boticas `APROBADO`.
 - Las licencias de funcionamiento se guardan en el bucket **privado** `licencias` de Supabase Storage.
-- Los correos (aprobación o rechazo de la botica, stock bajo) salen por SMTP de Resend desde
-  `notificaciones@boticompara.nissidev.dev`. Los usuarios de prueba reciben en buzones reales: sus correos
-  `@boticompara.nissidev.dev` se reenvían (Cloudflare) a la bandeja del equipo.
+- Servicios externos: Google Gemini (asistente), Decolecta (RUC en SUNAT), Resend (correos), Firebase (login con
+  Google), Google Maps (mapa de la app) y cron-job.org (mantiene despierta la API).
+- Los correos salen por SMTP de Resend desde `notificaciones@boticompara.nissidev.dev`. Los usuarios de prueba reciben
+  en buzones reales: sus correos `@boticompara.nissidev.dev` se reenvían (Cloudflare) a la bandeja del equipo.
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [`docs/despliegue/README.md`](docs/despliegue/README.md) | **Cómo desplegar en un servidor**, paso a paso: Supabase, Render, Vercel, Django, APK, servicios externos y verificación |
+| [`docs/diagramas/`](docs/diagramas/README.md) | Arquitectura, MER, Gantt y burndown |
+| [`docs/API.md`](docs/API.md) | Contrato de la API REST |
+| [`docs/seguridad/`](docs/seguridad/) | Decisiones de seguridad y escaneos de los sprints 3 y 4 |
+| [`docs/pruebas/`](docs/pruebas/) | Evidencias de pruebas por historia (sprints 3 y 4) |
+| [`database/README.md`](database/README.md) | Scripts de la base, orden de ejecución, rol y RLS |
 
 ## Carpetas y responsables
 
@@ -37,11 +55,9 @@ Monorepo con cuatro aplicaciones que comparten **una sola base PostgreSQL en Sup
 | [`backend-usuario/`](backend-usuario/) | API REST de compradores y dueños, JWT | Spring Boot 3 (Java 17, Maven) | 8080 | Alexander |
 | [`backend-admin/`](backend-admin/) | Panel para aprobar o rechazar boticas | Django 5.2 (Python 3.12+) | 8000 | Guillermo |
 | [`web-usuario/`](web-usuario/) | Panel web del dueño de botica | React 19 + Vite | 5173 | Guillermo |
-| `app-movil/` | App Android del comprador | Kotlin + Jetpack Compose | — | Mijael |
-| [`docs/`](docs/) | Contrato de la API y colección Postman | Markdown | — | Guillermo |
+| [`app-movil/`](app-movil/) | App Android del comprador | Kotlin + Jetpack Compose | — | Mijael |
+| [`docs/`](docs/) | Contrato de la API, despliegue, diagramas, seguridad y pruebas | Markdown | — | Guillermo |
 
-> **Móvil:** el código de la app va en `app-movil/` y llega a `main` con el PR de Mijael
-> (ramas `feature/movil-auth` y `feature/movil-busqueda`). La carpeta [`movil/`](movil/) solo tiene su README.
 
 ## Cómo levantar el proyecto
 
@@ -92,12 +108,19 @@ Con `VITE_USE_MOCK=true` la web funciona sin backend, con datos simulados en mem
 
 ### 4. App móvil (`app-movil/`)
 
-Abrir `app-movil/` en Android Studio y ejecutarla en un emulador. Desde el emulador, la API local
-está en `http://10.0.2.2:8080/api`.
+Abrir `app-movil/` en Android Studio. La configuración va en `app-movil/local.properties` (no se sube al repositorio):
+
+| Clave | Para qué |
+|---|---|
+| `BASE_URL` | URL de la API, con `/` al final. Si falta, usa `http://10.0.2.2:8080/api/` (la API local vista desde el emulador) |
+| `MAPS_API_KEY` | Clave de Google Maps SDK for Android, para el mapa de boticas |
+
+El login con Google necesita además `app-movil/app/google-services.json` de Firebase (tampoco se sube). Cómo restringir
+la clave de Maps y generar el APK: [`docs/despliegue/README.md`](docs/despliegue/README.md#5-app-android-comprador).
 
 ## Usuarios de prueba
 
-Datos de [`database/seed.sql`](database/seed.sql). Contraseña de todos: **`Boti2026!`**
+Datos de [`database/seed.sql`](database/seed.sql). **Las contraseñas se comparten por privado con el docente.**
 Los correos son reales: lo que les envía la aplicación llega a la bandeja del equipo.
 
 | Correo | Rol | Situación |
@@ -109,27 +132,17 @@ Los correos son reales: lo que les envía la aplicación llega a la bandeja del 
 
 Los administradores de Django no están en el seed: se crean con `createsuperuser`.
 
-## Estado del Sprint 1
+## Estado del proyecto
 
-| Historia | Qué | Estado |
-|---|---|---|
-| H1, H2 | Registro del dueño y de su botica, con validación de RUC | Hecho (API y web) |
-| H3 | Ubicación de la botica en un mapa | Hecho (API, web y admin) |
-| H4 | Licencia de funcionamiento en Storage privado | Hecho (BD, API, web y admin) |
-| H5 | Estado de la solicitud de la botica | Hecho (API y web) |
-| H6 | Aviso al dueño cuando su botica se aprueba o se rechaza | Hecho (correo desde el admin y aviso en la web) |
-| H7 | Corregir y reenviar una botica rechazada | Hecho (API y web) |
-| H8, H9, H10 | Agregar, editar y eliminar productos | Hecho (API y web) |
-| H11 | Carga masiva de productos por CSV | Hecho (API y web) |
-| H12 | Stock mínimo, filtro y correo diario de stock bajo | Hecho (BD, API y web) |
-| H13, H14 | Ver el catálogo propio y buscar en él | Hecho (API y web) |
-| H15, H18 | Registro e inicio de sesión del comprador | API hecha; móvil hecho en `feature/movil-auth`, pendiente de integrar |
-| H16 | Ver y editar el perfil | API hecha; móvil hecho en `feature/movil-auth`, pendiente de integrar |
-| H17 | Recuperar la contraseña con código de 6 dígitos | Hecho en `feature/backend-cuentas`, pendiente de integrar (la BD ya está lista) |
-| H19 | Eliminar la cuenta | **Pendiente** (`DELETE /usuarios/me` aún no está en la API) |
-| H20 | Verificación del correo al registrarse | Hecho en `feature/backend-cuentas`, pendiente de integrar (la BD ya está lista) |
-| H21 | No pedir datos de salud | Hecho (ver [Privacidad](#privacidad-h21)) |
-| H22, H23, H24 | Buscar por nombre o principio activo y ordenar por precio | API hecha; móvil hecho en `feature/movil-busqueda`, pendiente de integrar |
+Cuatro sprints entre el 5 de octubre y el 28 de noviembre de 2026 (cronograma en
+[`docs/diagramas/`](docs/diagramas/README.md#3-cronograma-gantt)).
+
+| Sprint | Fechas | Contenido | Estado |
+|---|---|---|---|
+| Sprint 1 | 05/10 – 13/10 | Registro de compradores, dueños y boticas (RUC, ubicación y licencia), aprobación desde el admin, catálogo de productos y búsqueda | Terminado |
+| Sprint 2 | 14/10 – 27/10 | Genéricos y equivalentes (catálogo maestro), cercanía y favoritos | Terminado |
+| Sprint 3 | 29/10 – 10/11 | Catálogo DIGEMID, mapa, alertas de precio y reportes del admin | Terminado ([pruebas](docs/pruebas/sprint3/README.md)) |
+| Sprint 4 | 11/11 – 28/11 | Asistente con IA, reservas y pedidos, reseñas, gestión de usuarios, login con Google, registro con correo verificado, seguridad y **despliegue en producción (23/11)** | Terminado ([pruebas](docs/pruebas/sprint4/)) |
 
 ## Privacidad (H21)
 
@@ -143,7 +156,8 @@ BotiCompara **no pide datos de salud ni historial clínico**. Verificado en el S
   teléfono y rol, y deja escrito que nunca se piden datos de salud.
 - **Base de datos:** la tabla `usuario` de [`database/schema.sql`](database/schema.sql) no tiene
   columnas de salud.
-- **Móvil:** se verificará cuando el código de `app-movil/` se integre a `main`.
+- **Móvil (`app-movil/`):** el registro pide solo correo, nombre, contraseña y teléfono (opcional), y muestra el
+  mismo aviso de que no se piden datos de salud.
 
 ## Regla de la base de datos
 
@@ -157,14 +171,6 @@ la BD, abre un Pull Request y avisa a Guillermo, que lo aplica en Supabase.
 
 `main` siempre debe funcionar. Cada grupo de historias se trabaja en una rama `feature/...` y entra a
 `main` por Pull Request; nunca hay commits directos a `main`.
-
-Ramas con trabajo pendiente de integrar:
-
-| Rama | Contenido | Responsable |
-|---|---|---|
-| `feature/backend-cuentas` | Recuperación de contraseña (H17) y verificación de correo (H20) | Alexander |
-| `feature/movil-auth` | Registro y login en la app | Mijael |
-| `feature/movil-busqueda` | Búsqueda y comparación de precios | Mijael |
 
 ## Formato de commits
 
