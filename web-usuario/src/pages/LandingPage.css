@@ -1799,6 +1799,103 @@ html:has(.landing) {
 }
 
 /* ---------- Movimiento reducido: todo quieto ---------- */
+/* ---------- Video promocional ---------- */
+.lp-video-seccion {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.lp-video-marco {
+  position: relative;
+  max-width: 980px;
+  margin-inline: auto;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--lp-borde-tarjeta);
+  border-radius: var(--lp-radio);
+  background: var(--color-superficie);
+  box-shadow: var(--lp-vidrio-sombra);
+}
+
+.lp-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* En pausa: botón grande al centro, con texto. Reproduciendo: botón redondo en la esquina. */
+.lp-video-boton {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0.7rem 1.35rem;
+  border: 1px solid var(--lp-vidrio-borde);
+  border-radius: 999px;
+  background: var(--lp-vidrio-fondo);
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--lp-vidrio-brillo), var(--lp-vidrio-sombra);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s var(--lp-resorte), background 0.2s;
+}
+
+.lp-video-boton:hover {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.lp-video-boton:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+
+.lp-video-boton .icono {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--color-primario);
+}
+
+:root[data-tema='oscuro'] .lp-video-boton .icono {
+  color: var(--color-primario-borde);
+}
+
+.lp-video-marco[data-reproduciendo='true'] .lp-video-boton {
+  top: auto;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  left: auto;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  transform: none;
+}
+
+/* El video alterna fondos oscuros y claros: el botón de pausa lleva fondo oscuro e ícono blanco en los dos temas */
+.lp-video-marco[data-reproduciendo='true'] .lp-video-boton {
+  border-color: rgb(255 255 255 / 35%);
+  background: rgb(8 20 18 / 62%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+}
+
+.lp-video-marco[data-reproduciendo='true'] .lp-video-boton .icono,
+:root[data-tema='oscuro'] .lp-video-marco[data-reproduciendo='true'] .lp-video-boton .icono {
+  color: #fff;
+}
+
+.lp-video-marco[data-reproduciendo='true'] .lp-video-boton:hover {
+  transform: scale(1.06);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:has(.landing) {
     scroll-behavior: auto;

@@ -61,6 +61,7 @@ cambia con un commit. Mantén el backend en el primer lugar: `npm run preview` l
 | `script-src 'self'` | Los JS del build | No hay scripts en línea ni `eval` |
 | `style-src 'self'` | El CSS del build | React, React Bits y Leaflet cambian estilos desde JavaScript (`element.style`), que la CSP no bloquea: no hace falta `'unsafe-inline'` |
 | `img-src 'self' data: https://*.tile.openstreetmap.org` | Ícono, imágenes `data:` y mapa | `data:` por la textura de Spotlight Card y los íconos de Leaflet que Vite mete en el CSS; el último, por los cuadros del mapa |
+| `media-src 'self'` | Videos del mismo dominio | El video de la landing (`/video/`); el poster es una imagen y entra por `img-src 'self'` |
 | `connect-src` | Backend y Nominatim | La API, y la dirección aproximada del punto del mapa (H3) |
 | `base-uri 'none'`, `form-action 'self'` | — | Evitan que un HTML inyectado cambie la base de los enlaces o envíe un formulario afuera |
 | `frame-ancestors 'none'` | — | Nadie puede mostrar la web dentro de un marco |

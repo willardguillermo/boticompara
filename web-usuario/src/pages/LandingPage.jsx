@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import ComparadorHero from '../components/landing/ComparadorHero.jsx'
 import LogoStack from '../components/landing/LogosStack.jsx'
 import NavLanding from '../components/landing/NavLanding.jsx'
+import VideoPromo from '../components/landing/VideoPromo.jsx'
 import Icono from '../components/Icono.jsx'
 import Marca from '../components/Marca.jsx'
 import GradientText from '../components/reactbits/GradientText.jsx'
@@ -286,7 +287,15 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 2. Cómo funciona */}
+        {/* 2. Video promocional */}
+        <section id="video" className="lp-seccion lp-video-seccion" aria-labelledby="t-video">
+          <div className="lp-contenedor">
+            <Encabezado etiqueta="En 37 segundos" id="t-video" titulo="Mírala en acción." />
+            <VideoPromo />
+          </div>
+        </section>
+
+        {/* 3. Cómo funciona */}
         <section id="como-funciona" className="lp-seccion" aria-labelledby="t-como">
           <div className="lp-contenedor">
             <Encabezado etiqueta="Cómo funciona" id="t-como" titulo="Tres pasos. Cero vueltas." />
@@ -306,7 +315,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 3. Compradores */}
+        {/* 4. Compradores */}
         <section id="compradores" className="lp-seccion lp-seccion-tinte" aria-labelledby="t-compradores">
           <div className="lp-contenedor lp-dos-columnas">
             <Celular />
@@ -339,7 +348,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 4. Boticas */}
+        {/* 5. Boticas */}
         <section id="boticas" className="lp-seccion" aria-labelledby="t-boticas">
           <div className="lp-contenedor">
             <Encabezado
@@ -360,7 +369,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 5. Confianza */}
+        {/* 6. Confianza */}
         <section id="confianza" className="lp-seccion lp-seccion-tinte" aria-labelledby="t-confianza">
           <div className="lp-contenedor">
             <Encabezado etiqueta="Confianza" id="t-confianza" titulo="Barato, sí. A cualquier costo, no." />
@@ -372,7 +381,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 6. Equipo */}
+        {/* 7. Equipo */}
         <section id="equipo" className="lp-seccion" aria-labelledby="t-equipo">
           <div className="lp-contenedor">
             <Encabezado etiqueta="Equipo y tecnología" id="t-equipo" titulo="Hecho por tres, de punta a punta." />
@@ -396,7 +405,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 7. Cierre */}
+        {/* 8. Cierre */}
         <section className="lp-seccion lp-cierre-seccion" aria-labelledby="t-cierre">
           <div className="lp-contenedor">
             <div className="lp-cierre revelar">
