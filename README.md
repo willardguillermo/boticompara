@@ -181,7 +181,7 @@ tipo(capa): qué se hizo
 ```
 
 - **tipo:** `feat` (funcionalidad), `fix` (corrección), `docs` (documentación), `style` (formato o estilo),
-  `refactor`, `test`, `build` (dependencias o configuración). Nunca usar `chore`.
+  `refactor`, `test`, `build` (dependencias o configuración).
 - **capa:** `bd`, `api`, `backend`, `admin`, `web`, `movil`, `estructura`
 
 Ejemplos:
