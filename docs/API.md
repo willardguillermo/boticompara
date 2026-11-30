@@ -1357,6 +1357,8 @@ Como el proceso corre cada 15 minutos, una reserva puede verse con su estado ant
 ### Correos — H82, H83, H84
 No hay endpoint. Se usa el mismo `CorreoService` de las alertas: texto plano por SMTP (Resend), desde `MAIL_FROM`. Igual que en H61, se envían **después del commit y en segundo plano** (`@TransactionalEventListener(AFTER_COMMIT)` + `@Async`): no hacen más lenta la respuesta y no sale ningún correo si la transacción se deshace. Con `MAIL_HOST` vacío no se envía nada y solo queda el asunto en el log. Las fechas del correo van en hora de Lima (`dd/MM/yyyy HH:mm`) y los precios como `S/ 4.40`.
 
+Todos los correos de la API salen en texto y HTML (`multipart/alternative`) con el mismo contenido; el HTML es solo presentación (se arma desde el texto con `PlantillaCorreo`) y, si no se puede armar, sale solo el texto.
+
 **Si el correo falla**, la reserva y el cambio de estado siguen funcionando: ya están guardados y la respuesta ya salió. El error solo va al log; no se reintenta ni se devuelve error al cliente.
 
 **Como máximo 3 correos por reserva.** Solo estos tres:
